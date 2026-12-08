@@ -1,12 +1,12 @@
 package phonon.nodes.objects
 
-import org.bukkit.Location
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import sun.misc.Unsafe
 import java.util.UUID
 
 /**
@@ -15,15 +15,24 @@ import java.util.UUID
  * same two towns or nations given in either order.
  */
 class DiplomacyPairTest {
-    private var nextTerritoryId = 0
+    private val unsafe: Unsafe = Unsafe::class.java.getDeclaredField("theUnsafe").let {
+        it.isAccessible = true
+        it.get(null) as Unsafe
+    }
 
-    private fun town(name: String): Town = Town(
-        UUID.randomUUID(),
-        name,
-        TerritoryId(nextTerritoryId++),
-        null,
-        Location(null, 0.0, 0.0, 0.0),
-    )
+    /**
+     * The Town constructor creates an income inventory through
+     * Bukkit.createInventory, which needs a running server. The pairs only
+     * use a town's identity and its uuid hash code, so the town is allocated
+     * without running the constructor and only uuid and name are set.
+     */
+    private fun town(name: String, uuid: UUID = UUID.randomUUID()): Town {
+        val town = unsafe.allocateInstance(Town::class.java) as Town
+        for ((field, value) in listOf("uuid" to uuid, "name" to name)) {
+            Town::class.java.getDeclaredField(field).apply { isAccessible = true }.set(town, value)
+        }
+        return town
+    }
 
     private fun nation(name: String): Nation = Nation(UUID.randomUUID(), name, town("$name capital"))
 
@@ -55,11 +64,12 @@ class DiplomacyPairTest {
     }
 
     @Test
-    fun `town pairs compare towns by identity, not by name`() {
+    fun `town pairs compare towns by identity, not by uuid or name`() {
         val a = town("same")
         val b = town("other")
-        val lookalike = town("same")
+        val lookalike = town("same", a.uuid)
 
+        assertEquals(TownPair(a, b).hashCode(), TownPair(lookalike, b).hashCode())
         assertNotEquals(TownPair(a, b), TownPair(lookalike, b))
     }
 
