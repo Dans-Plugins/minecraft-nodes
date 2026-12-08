@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Added unit tests for the JSON saved for residents and when it is rebuilt, and for the top-level world and port documents written by `Serializer.worldToJson` and `Serializer.portsToJson`.
 - Added unit tests for resource nodes: how each income, ore, crop, animal, multiplier, neighbor, and claim time attribute changes a territory's resources, the order a node applies its attributes in, and how `DefaultResourceAttributeLoader` reads resource nodes from `world.json`.
 - Added unit tests for `OreBlockCache`, the cache of broken blocks that hidden ore ignores: it holds up to `maxSize` blocks, evicts the oldest block first, and does not move a block to the back of the queue when it is added again.
+- Added unit tests for `TownPair` and `NationPair`, the unordered pair keys used for treaties, truces, and alliance and enemy lookups: a pair matches the same two towns or nations in either order, with the same hash code, and compares them by identity.
 
 ### Changed
 
