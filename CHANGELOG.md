@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- When a town finishes a war flag to retake a chunk in a territory it occupies, the "defended chunk" message is now broadcast and minimaps update. Previously the chunk was retaken, but the plugin then threw a `NullPointerException` before doing either.
+- The town name and progress labels on a war flag now stay at the same height when they are respawned, for example after their chunk unloads. Previously they moved down a quarter of a block each time.
 - An occupying town now receives its `taxIncomeRate` share of an occupied territory's income. Previously that share, scaled by the occupier's income modifiers, was paid to the occupied town instead.
 - Players without a town no longer get hidden ore drops in unclaimed territories when `allowOreInWilderness` is `false`, or in a town's unoccupied territories. The `allowOreInCaptured` check matched them because both the territory's occupier and the player's town were empty.
 - `/nodesadmin reload config` now prints an error and keeps the current config when `config.yml` cannot be read or parsed. Previously it reported success and cleared the war and annex lists and the teleport costs, as if the file were empty.

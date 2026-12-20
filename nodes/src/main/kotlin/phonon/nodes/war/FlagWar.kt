@@ -1006,10 +1006,12 @@ public object FlagWar {
                     }
                 }
             } else if (occupier === attack.town && chunk.occupier !== null) {
+                val chunkOccupier = chunk.occupier
+
                 chunk.occupier = null
                 FlagWar.occupiedChunks.remove(chunk.coord)
 
-                Message.broadcast("${ChatColor.DARK_RED}[War] ${attacker?.name} defended chunk (${chunk.coord.x}, ${chunk.coord.z}) against ${chunk.occupier!!.name}!")
+                Message.broadcast("${ChatColor.DARK_RED}[War] ${attacker?.name} defended chunk (${chunk.coord.x}, ${chunk.coord.z}) against ${chunkOccupier?.name}!")
             } else {
                 chunk.occupier = attack.town
                 FlagWar.occupiedChunks.add(chunk.coord)

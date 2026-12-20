@@ -162,7 +162,7 @@ public class AttackArmorStand(
     val maxViewDistance: Int = 3,
 ) {
     var townNameArmorstand = createArmorStand(world, loc)
-    var progressArmorstand = createArmorStand(world, loc.add(0.0, -0.25, 0.0))
+    var progressArmorstand = createArmorStand(world, progressLocation())
 
     // min/max x/z chunk view distance from this armor stand
     val minViewChunkX: Int
@@ -202,8 +202,14 @@ public class AttackArmorStand(
         this.townNameArmorstand.remove()
         this.townNameArmorstand = createArmorStand(this.world, this.loc)
         this.progressArmorstand.remove()
-        this.progressArmorstand = createArmorStand(this.world, this.loc.add(0.0, -0.25, 0.0))
+        this.progressArmorstand = createArmorStand(this.world, progressLocation())
     }
+
+    /**
+     * Progress label location, just below the town name label. Location.add
+     * modifies the location in place, so this must work on a copy of loc.
+     */
+    private fun progressLocation(): Location = this.loc.clone().add(0.0, -0.25, 0.0)
 
     /**
      * Send player-specific armor stand packets for players
